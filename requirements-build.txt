@@ -1,0 +1,2 @@
+pyinstaller==6.22.3
+ruff==0.17.7

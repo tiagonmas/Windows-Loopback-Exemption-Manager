@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "windows-loopback-exemption-manager"
+version = "2.0.0"
+description = "Manage Windows AppContainer loopback exemptions"
+readme = "readme.md"
+requires-python = ">=3.11"
+classifiers = ["Operating System :: Microsoft :: Windows"]
+
+[project.gui-scripts]
+loopback-manager = "loopback_manager.__main__:main"
+
+[tool.setuptools]
+packages = ["loopback_manager"]
+
+[tool.ruff]
+line-length = 100
