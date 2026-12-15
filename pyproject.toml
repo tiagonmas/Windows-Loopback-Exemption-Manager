@@ -3,14 +3,18 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "windows-loopback-exemption-manager"
-version = "2.0.0"
-description = "Manage Windows AppContainer loopback exemptions"
+name = "loopback-next"
+version = "2.0.1"
+description = "Loopback Next manages Windows AppContainer loopback exemptions"
 readme = "readme.md"
 requires-python = ">=3.11"
 classifiers = ["Operating System :: Microsoft :: Windows"]
 
+[project.urls]
+Repository = "https://github.com/Alano-ai/Loopback-Next"
+
 [project.gui-scripts]
+loopback-next = "loopback_manager.__main__:main"
 loopback-manager = "loopback_manager.__main__:main"
 
 [tool.setuptools]

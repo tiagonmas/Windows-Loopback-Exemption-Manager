@@ -1,4 +1,10 @@
-# 更新记录
+# Loopback Next 更新记录
+
+## 2.0.1 · 2026-12-16
+
+- 项目更名为 Loopback Next，更新窗口标题、Windows 产品名称与版本信息、文档和深浅色截图。
+- 单文件程序现为 `LoopbackNext-x64.exe`，源码启动入口为 `LoopbackNext.pyw`。保留原 Python 模块名、兼容命令和备份路径。
+- 现有 Windows 环回豁免无需迁移。
 
 ## 2.0.0 · 2026-12-16
 

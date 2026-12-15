@@ -4,11 +4,39 @@ import hashlib
 import subprocess
 import sys
 import sysconfig
+import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
+
+
+def version_file(name: str) -> Path:
+    """Use the package version in Windows Explorer and in the EXE properties."""
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    numbers = (*map(int, version.split(".")), 0)
+    path = ROOT / "build" / f"{name}.version.txt"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(
+        f"""VSVersionInfo(
+    ffi=FixedFileInfo(filevers={numbers}, prodvers={numbers}),
+    kids=[
+        StringFileInfo([StringTable('080404B0', [
+            StringStruct('ProductName', 'Loopback Next'),
+            StringStruct('FileDescription', 'Loopback Next · 环回豁免管理器'),
+            StringStruct('OriginalFilename', '{name}.exe'),
+            StringStruct('ProductVersion', '{version}'),
+            StringStruct('FileVersion', '{version}')
+        ])]),
+        VarFileInfo([VarStruct('Translation', [2052, 1200])])
+    ]
+)""",
+        encoding="utf-8",
+    )
+    return path
 
 
 def verify_executable(path: Path) -> None:
@@ -37,7 +65,7 @@ def main():
     if sys.platform != "win32":
         raise SystemExit("请在 Windows 上打包。")
     arch = sysconfig.get_platform().removeprefix("win-").replace("amd64", "x64")
-    name = f"LoopbackManager-{arch}"
+    name = f"LoopbackNext-{arch}"
     subprocess.run(
         [
             sys.executable,
@@ -56,7 +84,9 @@ def main():
             "build",
             "--icon",
             str(ROOT / "Loopback" / "Windows2.ico"),
-            "LoopbackManager.pyw",
+            "--version-file",
+            str(version_file(name)),
+            "LoopbackNext.pyw",
         ],
         cwd=ROOT,
         check=True,

@@ -1,4 +1,4 @@
-# 开发与验收
+# Loopback Next 开发与验收
 
 ## 运行和测试
 
@@ -21,9 +21,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe tools\build.py
 ```
 
-使用目标架构的 Python 构建。以 x64 为例，脚本生成 `dist\LoopbackManager-x64.exe` 和 `dist\LoopbackManager-x64.exe.sha256`，分发时只需 EXE。脚本检查 Windows 清单中的 `requireAdministrator` 和 `uiAccess=false`，并检查内嵌的 Python 运行库和 Tkinter。构建本身无需提权。运行验收需另行执行。
+使用目标架构的 Python 构建。以 x64 为例，脚本生成 `dist\LoopbackNext-x64.exe` 和 `dist\LoopbackNext-x64.exe.sha256`，分发时只需 EXE。Windows 文件属性中的版本号来自 `pyproject.toml`。脚本检查 Windows 清单中的 `requireAdministrator` 和 `uiAccess=false`，并检查内嵌的 Python 运行库和 Tkinter。构建本身无需提权。运行验收需另行执行。
 
-也可在虚拟环境中运行 `python -m pip install .`，安装后的图形入口为 `loopback-manager`。
+也可在虚拟环境中运行 `python -m pip install .`，安装后的图形入口为 `loopback-next`。旧命令 `loopback-manager` 仍可用。已通过 pip 安装 v2.0.0 的用户，请先在同一环境卸载旧包 `windows-loopback-exemption-manager`，避免两个发行包共用同一模块目录。
 
 ## 实现边界
 
@@ -43,6 +43,6 @@ python -m venv .venv
 4. 仅在已授权的隔离测试机，记录初始配置，为测试应用添加豁免，检查备份、重新打开的状态及系统工具结果。撤销该项后再次比对初始 SID 集合。验证写入期间避免其他管理器同时运行。
 
 ```powershell
-$process = Start-Process -FilePath .\dist\LoopbackManager-x64.exe -ArgumentList '--check' -WindowStyle Hidden -Wait -PassThru
+$process = Start-Process -FilePath .\dist\LoopbackNext-x64.exe -ArgumentList '--check' -WindowStyle Hidden -Wait -PassThru
 $process.ExitCode
 ```

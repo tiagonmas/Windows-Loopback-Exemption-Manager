@@ -8,7 +8,9 @@ if __name__ == "__main__" and not __package__:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Windows 环回豁免管理器")
+    from loopback_manager import TITLE
+
+    parser = argparse.ArgumentParser(description=TITLE)
     parser.add_argument("--check", action="store_true", help="只读检查界面和系统接口，输出统计")
     args = parser.parse_args()
     if sys.platform != "win32":
@@ -41,7 +43,7 @@ def main() -> int:
         else:
             from ctypes import windll
 
-            windll.user32.MessageBoxW(None, detail, "环回豁免管理器", 0x10)
+            windll.user32.MessageBoxW(None, detail, TITLE, 0x10)
         return 1
 
 

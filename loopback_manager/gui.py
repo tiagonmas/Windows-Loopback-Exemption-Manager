@@ -4,11 +4,10 @@ import sys
 import tkinter as tk
 from tkinter import font, ttk
 
+from . import TITLE
 from .model import Manager
 from .theme import apply, configure, follow_system
 from .windows import WindowsBackend, dark_mode, enable_dpi_scaling
-
-TITLE = "环回豁免管理器"
 
 
 def dialog(root: tk.Tk, title: str, message: str, confirm: str = "", changes=()) -> bool:

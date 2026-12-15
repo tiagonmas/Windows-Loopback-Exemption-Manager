@@ -1,13 +1,13 @@
-# 安全与恢复
+# Loopback Next 安全与恢复
 
 环回豁免会允许相关 AppContainer 向本机服务发送网络流量。请核对容器名与 SID，仅为需要调试的应用启用。不要向来历不明的 EXE 或脚本授予管理员权限。
 
 ## 运行前核对
 
-单文件 EXE 未签名，启动时自动请求管理员权限。请从[本仓库的发布页](https://github.com/Alano-ai/Windows-Loopback-Exemption-Manager/releases)下载，在文件所在目录运行下方命令。结果应与该版本发布页的 SHA-256 一致。
+单文件 EXE 未签名，启动时自动请求管理员权限。请从[本仓库的发布页](https://github.com/Alano-ai/Loopback-Next/releases)下载，在文件所在目录运行下方命令。结果应与该版本发布页的 SHA-256 一致。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\LoopbackManager-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\LoopbackNext-x64.exe
 ```
 
 [PyInstaller 单文件模式](https://pyinstaller.org/en/stable/operating-mode.html#how-the-one-file-program-works)在运行时会临时解包。为降低管理员进程从可写临时目录加载依赖的风险，本项目将解包位置指定为 `%ProgramFiles%` 下的临时子目录，正常退出时清理。请保留系统默认目录权限。若组织策略禁止在该位置解包，可使用可信源码运行。
