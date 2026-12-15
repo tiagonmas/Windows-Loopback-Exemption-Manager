@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
+from .i18n import tr
+
 
 @dataclass(frozen=True)
 class App:
@@ -60,13 +62,13 @@ class Manager:
 
     def apps(self) -> list[App]:
         unmatched = [
-            App(sid, "未匹配应用", sid) for sid in self.config if sid not in self.installed
+            App(sid, tr("unmatched"), sid) for sid in self.config if sid not in self.installed
         ]
         return [*self.installed.values(), *unmatched]
 
     def toggle(self, sid: str) -> None:
         if sid not in self.installed and sid not in self.config:
-            raise ValueError("未知应用")
+            raise ValueError(tr("unknown"))
         if sid in self.changes:
             del self.changes[sid]
         else:
@@ -96,11 +98,11 @@ class Manager:
         if target != current:
             path = backup(current, self.backup_dir)
             if self.backend.read() != current:
-                raise RuntimeError("备份期间系统配置发生变化，已停止写入。请刷新后重试。")
+                raise RuntimeError(tr("conflict"))
             self.backend.write(target)
             actual = self.backend.read()
             if actual != target:
-                raise RuntimeError(f"写入后回读不一致，请刷新核对。\n写入前备份位于 {path}")
+                raise RuntimeError(tr("mismatch", path=path))
         self.config = target
         self.changes.clear()
         return path

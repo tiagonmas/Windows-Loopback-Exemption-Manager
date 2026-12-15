@@ -7,11 +7,12 @@ from .windows import dark_mode, set_dark_caption
 
 
 def configure(root: tk.Tk) -> None:
+    family = "Microsoft YaHei UI" if "Microsoft YaHei UI" in font.families(root) else "Segoe UI"
     for name in ("TkDefaultFont", "TkTextFont", "TkHeadingFont"):
-        font.nametofont(name).configure(family="Microsoft YaHei UI", size=10)
+        font.nametofont(name).configure(family=family, size=10)
     style = ttk.Style(root)
     style.theme_use("clam")
-    style.configure("Title.TLabel", font=("Microsoft YaHei UI", 17, "bold"))
+    style.configure("Title.TLabel", font=(family, 17, "bold"))
     style.configure("Treeview", rowheight=font.nametofont("TkDefaultFont").metrics("linespace") * 2)
     style.configure("Treeview.Heading", padding=7, relief="flat")
     style.configure("TButton", padding=(14, 7), relief="flat")

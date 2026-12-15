@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from loopback_manager.model import App, Manager
 
@@ -29,6 +29,7 @@ class MemoryBackend:
 
 class ModelTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch("loopback_manager.i18n.language", "zh"))
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.directory = Path(temp.name)

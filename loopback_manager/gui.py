@@ -4,7 +4,8 @@ import sys
 import tkinter as tk
 from tkinter import font, ttk
 
-from . import TITLE
+from . import i18n
+from .i18n import tr
 from .model import Manager
 from .theme import apply, configure, follow_system
 from .windows import WindowsBackend, dark_mode, enable_dpi_scaling
@@ -49,7 +50,7 @@ def dialog(root: tk.Tk, title: str, message: str, confirm: str = "", changes=())
         ttk.Button(actions, text=confirm, command=accept, style="Primary.TButton").pack(
             side="right"
         )
-    cancel = ttk.Button(actions, text="取消" if confirm else "关闭", command=popup.destroy)
+    cancel = ttk.Button(actions, text=tr("cancel" if confirm else "close"), command=popup.destroy)
     cancel.pack(side="right", padx=8)
     popup.bind("<Escape>", lambda _: popup.destroy())
     popup.update_idletasks()
@@ -69,30 +70,45 @@ class Window:
         self.manager = manager
         self.query = tk.StringVar()
         self.only_enabled = tk.BooleanVar()
-        self.status = tk.StringVar(value="正在读取系统配置…")
+        self.status_key = "loading"
+        self.status = tk.StringVar(value=tr(self.status_key))
+        self.labels = {
+            key: tk.StringVar(value=tr(key))
+            for key in ("title", "save", "refresh", "search", "only_checked")
+        }
+        root.title(tr("title"))
         self.counts = tk.StringVar()
         self.sid = tk.StringVar()
         line = font.nametofont("TkDefaultFont").metrics("linespace")
-        root.minsize(36 * line, 20 * line)
+        root.minsize(41 * line, 20 * line)
         panel = ttk.Frame(root, padding=(20, 16))
         panel.pack(fill="both", expand=True)
         header = ttk.Frame(panel)
         header.pack(fill="x")
-        ttk.Label(header, text=TITLE, style="Title.TLabel").pack(side="left")
+        ttk.Label(header, textvariable=self.labels["title"], style="Title.TLabel").pack(side="left")
         ttk.Label(header, textvariable=self.counts, style="Hint.TLabel").pack(side="right")
 
         bar = ttk.Frame(panel)
         bar.pack(fill="x", pady=14)
         self.save_button = ttk.Button(
-            bar, text="保存更改", style="Primary.TButton", command=self.save, state="disabled"
+            bar,
+            textvariable=self.labels["save"],
+            style="Primary.TButton",
+            command=self.save,
+            state="disabled",
         )
         self.save_button.pack(side="right")
-        ttk.Button(bar, text="刷新", command=self.refresh).pack(side="right", padx=10)
-        ttk.Label(bar, text="搜索").pack(side="left")
+        ttk.Button(bar, textvariable=self.labels["refresh"], command=self.refresh).pack(
+            side="right", padx=10
+        )
+        ttk.Label(bar, textvariable=self.labels["search"]).pack(side="left")
         self.search = ttk.Entry(bar, textvariable=self.query, width=20)
         self.search.pack(side="left", fill="x", expand=True, padx=(8, 16))
         ttk.Checkbutton(
-            bar, text="仅显示已勾选", variable=self.only_enabled, command=self.render
+            bar,
+            textvariable=self.labels["only_checked"],
+            variable=self.only_enabled,
+            command=self.render,
         ).pack(side="left")
 
         bottom = ttk.Frame(panel)
@@ -109,13 +125,9 @@ class Window:
             selectmode="browse",
             height=12,
         )
-        for key, title, size in (
-            ("state", "豁免", 5),
-            ("name", "应用名称", 16),
-            ("family", "容器名称 / 包系列名", 24),
-        ):
+        for key, size in (("state", 5), ("name", 16), ("family", 24)):
             alignment = "center" if key == "state" else "w"
-            self.table.heading(key, text=title, anchor=alignment)
+            self.table.heading(key, text=tr(key), anchor=alignment)
             self.table.column(key, width=size * line, stretch=key != "state", anchor=alignment)
         for direction, side, fill in (("vertical", "right", "y"), ("horizontal", "bottom", "x")):
             axis = "y" if direction == "vertical" else "x"
@@ -135,6 +147,24 @@ class Window:
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.search.focus_set()
 
+    def set_status(self, key: str) -> None:
+        self.status_key = key
+        self.status.set(tr(key))
+
+    def follow_language(self) -> None:
+        """Keep edits and selection intact, and leave an open modal in one language."""
+        language = i18n.system_language()
+        if language != i18n.language and self.root.grab_current() is None:
+            i18n.language = language
+            self.root.title(tr("title"))
+            for key, label in self.labels.items():
+                label.set(tr(key))
+            for column in self.table["columns"]:
+                self.table.heading(column, text=tr(column))
+            self.set_status(self.status_key)
+            self.render()
+        self.root.after(1500, self.follow_language)
+
     def selected(self, _event):
         selection = self.table.selection()
         self.sid.set(selection[0] if selection else "")
@@ -150,7 +180,7 @@ class Window:
         if sid and self.table.exists(sid):
             self.manager.toggle(sid)
             self.render(sid)
-            self.status.set("更改尚未保存" if self.manager.changes else "无待保存更改")
+            self.set_status("pending" if self.manager.changes else "clean")
         return "break"
 
     def render(self, focus: str = "") -> None:
@@ -164,7 +194,7 @@ class Window:
             active = manager.enabled(app.sid)
             pending = app.sid in manager.changes
             tag = "pending" if pending else ("enabled" if active else "normal")
-            state = "☑ 已选" if active else "☐"
+            state = tr("checked") if active else "☐"
             self.table.insert(
                 "", "end", iid=app.sid, values=(state, app.name, app.family), tags=(tag,)
             )
@@ -174,53 +204,50 @@ class Window:
             self.table.yview_moveto(offset)
         changed = len(manager.changes)
         enabled = sum(manager.enabled(app.sid) for app in manager.apps())
-        self.counts.set(f"显示 {len(rows)} 项    已勾选 {enabled} 项    待保存 {changed} 项")
+        self.counts.set(tr("counts", shown=len(rows), enabled=enabled, changed=changed))
         self.save_button.configure(state="normal" if changed else "disabled")
 
     def discard(self, action: str) -> bool:
         return not self.manager.changes or dialog(
-            self.root, TITLE, f"有未保存的更改，确定放弃并{action}吗？", f"放弃并{action}"
+            self.root, tr("title"), tr(f"{action}_prompt"), tr(f"{action}_confirm")
         )
 
     def close(self) -> None:
-        if self.discard("退出"):
+        if self.discard("quit"):
             self.root.destroy()
 
     def refresh(self) -> None:
-        if self.discard("刷新"):
+        if self.discard("refresh"):
             try:
                 self.manager.refresh()
             except (OSError, ValueError, RuntimeError) as exc:
-                self.status.set("读取失败，请重试")
-                dialog(self.root, "读取失败", str(exc))
+                self.set_status("retry")
+                dialog(self.root, tr("read_failed"), str(exc))
                 return
             self.render()
-            self.status.set("点击豁免列或按空格切换")
+            self.set_status("hint")
 
     def save(self) -> None:
         changes = self.manager.changes
         if not changes:
             return
         added = sum(changes.values())
-        message = (
-            f"新增 {added} 项，移除 {len(changes) - added} 项，包括筛选隐藏的更改。"
-            "\n豁免允许应用访问本机网络服务。确认保存吗？"
-        )
+        message = tr("summary", added=added, removed=len(changes) - added)
         lines = []
         for app in self.manager.apps():
             if app.sid in changes:
-                action = "新增" if changes[app.sid] else "移除"
+                action = tr("add" if changes[app.sid] else "remove")
                 lines.append(f"{action} · {app.name}  {app.family}")
-        if not dialog(self.root, "确认更改", message, "保存更改", lines):
+        if not dialog(self.root, tr("review"), message, tr("save"), lines):
             return
         try:
             path = self.manager.save()
         except (OSError, ValueError, RuntimeError, KeyError) as exc:
-            self.status.set("保存未确认，请核对")
-            dialog(self.root, "保存未确认", str(exc))
+            self.set_status("review_failed")
+            dialog(self.root, tr("unverified"), str(exc))
             return
         self.render()
-        self.status.set("已备份并验证更改" if path else "系统已是目标状态")
+        self.set_status("saved" if path else "unchanged")
 
 
 def run(check: bool) -> int:
@@ -228,8 +255,7 @@ def run(check: bool) -> int:
     try:
         root = tk.Tk()
     except tk.TclError as exc:
-        raise RuntimeError(f"无法启动 Tcl/Tk 界面。\n{exc}") from exc
-    root.title(TITLE)
+        raise RuntimeError(tr("tk_failed", error=exc)) from exc
     root.withdraw()
     configure(root)
     manager = Manager(WindowsBackend())
@@ -241,15 +267,18 @@ def run(check: bool) -> int:
             window.render()
             root.update_idletasks()
             if sys.stdout:
-                print(f"应用 {len(manager.installed)} 项，系统豁免 {len(manager.config)} 项。")
+                print(
+                    tr("check_result", apps=len(manager.installed), exemptions=len(manager.config))
+                )
             return 0
         except PermissionError:
             if sys.stderr:
-                print("访问被拒绝，请使用管理员终端重试。", file=sys.stderr)
+                print(tr("denied"), file=sys.stderr)
             return 5
         finally:
             root.destroy()
     window = Window(root, manager)
+    window.follow_language()
     follow_system(root, window.table)
     root.after(20, window.refresh)
     root.deiconify()

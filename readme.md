@@ -1,62 +1,74 @@
-# Loopback Next · Windows 环回豁免管理器
+# Loopback Next
 
-**[下载 Loopback Next · Windows x64](https://github.com/Alano-ai/Loopback-Next/releases/latest/download/LoopbackNext-x64.exe)**　[版本说明与 SHA-256](https://github.com/Alano-ai/Loopback-Next/releases/latest)　[更新记录](CHANGELOG.md)
+English · [简体中文](README.zh-CN.md)
 
-Loopback Next 是 Windows Loopback Exemption Manager 的 Python 重写版。调试 UWP 应用时，如果应用受 AppContainer 网络隔离限制，无法访问本机的 HTTP 服务或代理，可以用它为指定应用添加出站环回豁免。程序不会设置系统代理或开放入站端口。
+**[Download for Windows x64](https://github.com/Alano-ai/Loopback-Next/releases/latest/download/LoopbackNext-x64.exe)** · [Release notes and SHA-256](https://github.com/Alano-ai/Loopback-Next/releases/latest) · [MS-PL](LICENSE)
 
-单文件运行，无需安装 Python。界面跟随 Windows 深浅色设置。保存前可核对完整变更清单，程序会自动备份并在写入后验证结果。
+Loopback Next manages Windows AppContainer loopback exemptions. If a UWP app cannot reach a development server or proxy on the same PC because of network isolation, you can allow that app to connect to local services. The tool leaves your system proxy and inbound ports unchanged.
+
+The single EXE runs without a separate Python installation. It follows the Windows display language and light or dark mode. You can review all pending changes before saving. Loopback Next backs up the current exemptions and reads them back after writing to verify the result.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/manager-dark.png">
-  <img src="docs/manager.png" alt="Loopback Next 示例，已为代码编辑器勾选环回豁免，等待保存">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/manager-en-dark.png">
+  <img src="docs/manager-en.png" alt="Loopback Next with sample apps and one pending exemption for Code Editor">
 </picture>
 
-[深色界面](docs/manager-dark.png) · [浅色界面](docs/manager.png) · [开发与验收](CONTRIBUTING.md) · [安全与恢复](SECURITY.md)
+[Light theme](docs/manager-en.png) · [Dark theme](docs/manager-en-dark.png)
 
-## 下载与升级
+## Get started
 
-1. 从[发布页](https://github.com/Alano-ai/Loopback-Next/releases/latest)下载 `LoopbackNext-x64.exe`。EXE 未签名，建议先[核对 SHA-256](SECURITY.md)。
-2. 双击运行。Windows 会按系统策略请求管理员权限，确认后进入主界面。取消授权后程序退出。
-3. 搜索目标应用，勾选“豁免”，点击“保存更改”并确认。调试结束后取消勾选并再次保存。
+1. Download `LoopbackNext-x64.exe` from the [latest release](https://github.com/Alano-ai/Loopback-Next/releases/latest). The executable is unsigned. Compare the output of `Get-FileHash .\LoopbackNext-x64.exe -Algorithm SHA256` with the published checksum before running it.
+2. Double-click the EXE and approve the Windows administrator prompt. If you cancel, the app exits. Opening the app and refreshing the list do not change any exemptions.
+3. Find the target app, click its **Exempt** cell, then choose **Save changes**. Review the list before confirming. Remove the exemption when you finish debugging.
 
-**从 v2.0.0 升级**　关闭旧版 `LoopbackManager-x64.exe` 后直接运行新版。Windows 中已保存的豁免继续生效，备份仍在 `%LOCALAPPDATA%\LoopbackManager\Backups`，无需迁移。
+**Upgrading from 2.0.x** — Close the previous version and run the new EXE. Your Windows exemptions and existing backups stay in place.
 
-## 管理豁免
+## Language and appearance
 
-1. 按 `Ctrl+F` 搜索应用名称、包系列名或 SID。点击行后可从底部复制 SID。
-2. 点击“豁免”列或选中行后按空格切换。再次切换可撤销。浅黄或深琥珀色表示待保存，顶部计数包含筛选隐藏的更改。
-3. “仅显示已勾选”按当前选择筛选。取消勾选后该行会暂时消失，关闭筛选即可再次查看。
-4. 按 `Ctrl+S` 或点击“保存更改”，核对完整清单后确认。程序合并最新配置，写入前自动备份，写入后重新读取验证。
-5. 按 `F5` 刷新，或在管理员终端用 `CheckNetIsolation.exe LoopbackExempt -s` 独立核对。刷新和退出前会提示放弃未保存的更改。
+Loopback Next uses Simplified Chinese for Chinese Windows display languages and English for all others. It checks the current user's display language independently of the region and keyboard settings. When Windows reports a change, the app updates its labels without losing your search, selection or pending edits. An open confirmation dialog keeps its language until you close it.
 
-**未匹配应用** 表示系统豁免中有该 SID，但当前应用列表没有对应记录。它不一定已失效。除非明确取消勾选并确认保存，否则该豁免会保留。只为确实需要访问本机服务的应用添加豁免，调试结束后及时撤销。
+Windows supplies installed app names, system error messages and the administrator prompt. Their language can differ from the interface.
 
-## 从源码运行
+## Manage exemptions
 
-使用包含 Tcl/Tk 的 CPython 3.11 或更新版本。程序通过标准库 `ctypes` 调用 Windows Network Isolation 接口，无需安装第三方运行依赖。在项目根目录双击 `LoopbackNext.pyw` 或运行以下命令。
+| Action | How |
+| --- | --- |
+| Find an app | Press `Ctrl+F` and type a name, package family name or security identifier (SID). Select a row to copy its SID from the bottom field. |
+| Toggle an exemption | Click the **Exempt** cell or press `Space` on a selected row. Toggle again to undo. Amber rows have pending changes. |
+| Filter the list | **Checked only** includes pending selections. Unchecking an app hides it until you clear the filter. |
+| Review and save | Press `Ctrl+S`. The review includes changes hidden by filters. |
+| Reload from Windows | Press `F5`. Refreshing or exiting prompts you before discarding edits. |
+
+An **Unmatched app** is a SID in the Windows exemption list with no matching entry in the current AppContainer list. It may still be in use. It stays exempt unless you explicitly uncheck it and confirm the change.
+
+## Verify and recover
+
+Run `CheckNetIsolation.exe LoopbackExempt -s` in an administrator terminal to check the system list independently. If an app is missing, launch it once and refresh. Ordinary desktop apps may not have an AppContainer.
+
+Before saving, Loopback Next merges your edits with the current system list. If the list changes during backup, it stops before writing. If verification fails, check the system list before retrying. Avoid running multiple exemption managers at once.
+
+Backups are JSON files in `%LOCALAPPDATA%\LoopbackManager\Backups`, named by UTC time. Compare the SID keys in `exemptions` with the current list and undo only the changes you intended to reverse. Keep these files private.
+
+## Run from source
+
+Use CPython 3.11 or later with Tcl/Tk on Windows. The app uses the standard library and calls Windows Network Isolation APIs directly. Open `LoopbackNext.pyw` or run the following commands from the project root.
 
 ```powershell
 python -m loopback_manager
+python -m loopback_manager --check
+python -m unittest discover -v
 ```
 
-在管理员终端运行 `python -m loopback_manager --check` 可只读检查界面和系统接口。成功时输出应用及豁免数量，退出码为 `0`。拒绝访问返回 `5`，其他启动或读取错误返回 `1`。源码自检不主动提权，EXE 自检仍需管理员权限且只返回退出码。
+The source `--check` command runs a read-only check without requesting elevation. Run it in an administrator terminal to see the totals. Exit codes are `0` for success, `5` for access denied and `1` for other startup or read errors. The packaged EXE always requests elevation and reports only the exit code.
 
-## Windows 11 兼容范围
+To build a single EXE, install `requirements-build.txt` in a virtual environment and run `python tools/build.py`. Build and test details are in [CONTRIBUTING.md](CONTRIBUTING.md) (Chinese).
 
-以 [Microsoft Windows 11 发布信息](https://learn.microsoft.com/zh-cn/windows/release-health/windows11-release-information) 中的 26H2 为当前适配目标。程序按系统接口工作，不依赖构建号白名单或命令行输出的语言。
+## Windows 11 compatibility
 
-| 环境 | 验证状态 |
-| --- | --- |
-| Windows 11 24H2 x64，构建 26100.9725 | Python 3.14.11、Tk 9.0.4、源码及单文件 EXE 管理员只读检查通过，已与系统工具核对 SID 集合 |
-| Windows 11 25H2、26H1、26H2 | 尚未在这些版本的实机验证，见[验收步骤](CONTRIBUTING.md) |
-| 写入及恢复 | 自动测试使用模拟配置验证，不更改测试机的真实豁免 |
+The project targets Windows 11 through [version 26H2](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information). The source and x64 executable passed read-only checks on Windows 11 24H2 build 26100.9725 with Python 3.14.11 and Tk 9.0.4. Automated tests use simulated settings for writes and simulate display language changes. Versions 25H2, 26H1 and 26H2 have not been tested on physical devices.
 
-## 常见问题
+## License and credits
 
-- **读取失败**　先确认使用管理员权限并运行 `--check`。若系统工具也失败，请保留错误码，检查设备管理策略和 Windows 防火墙服务状态。
-- **找不到应用**　尝试启动目标应用后刷新，或按包系列名搜索。列表来自 Windows 已创建的 AppContainer，普通桌面应用可能不在其中。
-- **提示配置变化或保存未确认**　先核对系统现状，避免同时使用多个管理工具。备份在 `%LOCALAPPDATA%\LoopbackManager\Backups`，详见[恢复流程](SECURITY.md)。
+Loopback Next is licensed under the [Microsoft Public License (MS-PL)](LICENSE), following the [original CodePlex license](https://codeplexarchive.org/projecttab/license/loopback/). Keep the original notices and include the full license when distributing source. Binary distribution terms must comply with MS-PL. Third-party components retain their own licenses.
 
-## 项目来源
-
-[原项目](https://github.com/tiagonmas/Windows-Loopback-Exemption-Manager)由 Tiago Andrade e Silva 开发，2017 年从 CodePlex 迁移。感谢 [Eric Lawrence](https://stackoverflow.com/users/126229/ericlaw) 对原生接口调用的帮助。本仓库保留[原 C# / WPF 工程](Loopback/)和[历史截图](loopbackSampleExecution.png)供参考。Loopback Next 沿用原图标。
+This Python rewrite builds on [Windows Loopback Exemption Manager](https://github.com/tiagonmas/Windows-Loopback-Exemption-Manager) by Tiago Andrade e Silva, migrated from CodePlex in 2017. Thanks to [Eric Lawrence](https://stackoverflow.com/users/126229/ericlaw) for help with the original native API calls. The [C# / WPF project](Loopback/) and [original screenshot](loopbackSampleExecution.png) remain available for reference. The executable uses the original icon.

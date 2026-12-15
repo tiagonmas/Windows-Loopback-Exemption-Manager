@@ -24,14 +24,20 @@ def version_file(name: str) -> Path:
         f"""VSVersionInfo(
     ffi=FixedFileInfo(filevers={numbers}, prodvers={numbers}),
     kids=[
-        StringFileInfo([StringTable('080404B0', [
+        StringFileInfo([StringTable('040904B0', [
+            StringStruct('ProductName', 'Loopback Next'),
+            StringStruct('FileDescription', 'Loopback Next · AppContainer Exemptions'),
+            StringStruct('OriginalFilename', '{name}.exe'),
+            StringStruct('ProductVersion', '{version}'),
+            StringStruct('FileVersion', '{version}')
+        ]), StringTable('080404B0', [
             StringStruct('ProductName', 'Loopback Next'),
             StringStruct('FileDescription', 'Loopback Next · 环回豁免管理器'),
             StringStruct('OriginalFilename', '{name}.exe'),
             StringStruct('ProductVersion', '{version}'),
             StringStruct('FileVersion', '{version}')
         ])]),
-        VarFileInfo([VarStruct('Translation', [2052, 1200])])
+        VarFileInfo([VarStruct('Translation', [1033, 1200, 2052, 1200])])
     ]
 )""",
         encoding="utf-8",
@@ -52,6 +58,8 @@ def verify_executable(path: Path) -> None:
     ):
         raise SystemExit("EXE 的管理员权限清单不符合预期。")
     archive = CArchiveReader(str(path))
+    if archive.extract("LICENSE") != (ROOT / "LICENSE").read_bytes():
+        raise SystemExit("Embedded MS-PL license does not match LICENSE.")
     if not any(
         name.lower().endswith("python3" + str(sys.version_info.minor) + ".dll")
         for name in archive.toc
@@ -74,6 +82,8 @@ def main():
             "--windowed",
             "--onefile",
             "--uac-admin",
+            "--add-data",
+            f"{ROOT / 'LICENSE'}:.",
             "--noupx",
             # Avoid unpacking an elevated process in a shared user temp directory.
             "--runtime-tmpdir",

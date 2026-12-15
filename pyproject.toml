@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "loopback-next"
-version = "2.0.1"
+version = "2.1.0"
+license = "MS-PL"
+license-files = ["LICENSE"]
 description = "Loopback Next manages Windows AppContainer loopback exemptions"
 readme = "readme.md"
 requires-python = ">=3.11"

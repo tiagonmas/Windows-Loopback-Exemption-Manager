@@ -7,6 +7,7 @@ from contextlib import ExitStack
 from ctypes.wintypes import BOOL, DWORD, LPCWSTR, LPWSTR, UINT
 from pathlib import Path
 
+from .i18n import tr
 from .model import App, Config
 
 Pointer = ct.c_void_p
@@ -129,7 +130,7 @@ class WindowsBackend:
 
     def _sid_text(self, sid: int) -> str:
         if not sid:
-            raise ValueError("Windows 返回了空 SID。")
+            raise ValueError(tr("empty_sid"))
         text = Pointer()
         if not self._to_string(sid, ct.byref(text)):
             raise ct.WinError(ct.get_last_error())

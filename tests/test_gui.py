@@ -15,6 +15,7 @@ class WindowTests(unittest.TestCase):
 
         from loopback_manager.gui import Window, configure
 
+        self.enterContext(patch("loopback_manager.i18n.language", "zh"))
         self.root = tk.Tk()
         self.root.withdraw()
         self.addCleanup(self.root.destroy)
@@ -37,6 +38,32 @@ class WindowTests(unittest.TestCase):
         window.toggle("sid2")
         self.assertFalse(window.table.get_children())
         self.assertTrue(window.save_button.instate(["disabled"]))
+
+    @patch("loopback_manager.gui.dialog", return_value=False)
+    def test_language_follows_windows_without_reloading_pending_edits(self, prompt):
+        window = self.window
+        window.query.set("Player")
+        window.toggle("sid2")
+        with (
+            patch("loopback_manager.i18n.system_language", side_effect=["en", "zh"]),
+            patch.object(self.root, "after") as schedule,
+        ):
+            window.follow_language()
+            self.assertIn("AppContainer", self.root.title())
+            self.assertEqual(window.table.heading("name", "text"), "App name")
+            self.assertEqual(window.labels["save"].get(), "Save changes")
+            self.assertEqual(window.status.get(), "Unsaved changes")
+            self.assertEqual(self.manager.filtered("orphan")[0].name, "Unmatched app")
+            window.save()
+            self.assertEqual(prompt.call_args.args[1], "Review changes")
+            self.assertIn("Add 1", prompt.call_args.args[2])
+            schedule.call_args.args[1]()
+            self.assertEqual(window.table.heading("name", "text"), "应用名称")
+            self.assertEqual(window.status.get(), "更改尚未保存")
+        self.assertEqual(window.query.get(), "Player")
+        self.assertEqual(window.table.selection(), ("sid2",))
+        self.assertEqual(self.manager.changes, {"sid2": True})
+        self.assertFalse(self.backend.writes)
 
     def test_theme_change_keeps_filter_selection_and_pending_changes(self):
         from tkinter import ttk

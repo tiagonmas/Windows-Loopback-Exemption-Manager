@@ -32,6 +32,8 @@ python -m venv .venv
 - `model.py` 按 SID 去重，独立维护待保存项。[写入接口](https://learn.microsoft.com/windows/win32/api/netfw/nf-netfw-networkisolationsetappcontainerconfig)接收整个列表。保存时重新读取并合并差异，备份后再次比较，写入后回读。不能保证跨进程原子更新。
 - 单文件 EXE 由 Windows 在启动前处理权限申请。`__main__.py` 在源码模式下通过 `runas` 请求权限，取消后退出，`--check` 跳过此步骤。
 - `gui.py` 负责窗口和确认流程。`theme.py` 每 1.5 秒只读检查当前用户的 `AppsUseLightTheme` 偏好，变化时更新样式和[窗口标题栏](https://learn.microsoft.com/windows/apps/desktop/modernize/ui/apply-windows-themes)，不会重新加载豁免。偏好不可读时回退到浅色。
+- `i18n.py` 使用 [GetUserDefaultUILanguage](https://learn.microsoft.com/windows/win32/api/winnls/nf-winnls-getuserdefaultuilanguage) 识别显示语言。新增文案时同时更新英文和简体中文，确保格式占位符一致。通过 `python -m unittest tests.test_i18n tests.test_gui` 验证翻译和切换行为。
+- 发布前检查仓库中的 [MS-PL](LICENSE) 全文。构建脚本会校验 EXE 中包含相同的许可文本。
 
 ## Windows 11 验收
 
